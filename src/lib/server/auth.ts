@@ -9,9 +9,12 @@ export async function getSession() {
   const store = await cookies();
   const s = await verifySession(store.get(SESSION_COOKIE)?.value);
   if (!s) return null;
-  // l'utilisateur peut avoir supprimé son compte : on vérifie qu'il existe toujours
-  const [u] = await sql<{ id: string }[]>`select id from users where id = ${s.userId}`;
-  return u ? s : null;
+  // Le compte doit toujours exister, et la session être postérieure au dernier changement de mot de passe
+  const [u] = await sql<{ id: string; changed: number | null }[]>`
+    select id, extract(epoch from password_changed_at)::float8 changed from users where id = ${s.userId}`;
+  if (!u) return null;
+  if (u.changed && s.issuedAt < Math.floor(u.changed)) return null;
+  return { userId: s.userId, email: s.email };
 }
 
 /** Pour les pages : redirige vers /login si non connecté. */

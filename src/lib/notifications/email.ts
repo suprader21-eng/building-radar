@@ -85,3 +85,16 @@ export async function sendTaskReminders() {
   }
   return { reminders: due.length };
 }
+
+/** E-mail de réinitialisation du mot de passe. Renvoie false si l'envoi d'e-mails n'est pas configuré. */
+export async function sendPasswordResetEmail(to: string, link: string) {
+  if (!features.email()) return false;
+  await getTransport().sendMail({
+    from: env().SMTP_FROM,
+    to,
+    subject: "Building Radar — réinitialisation de votre mot de passe",
+    text: `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure, utilisable une seule fois) :\n${link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.`,
+    html: `<p>Bonjour,</p><p>Pour choisir un nouveau mot de passe, cliquez sur le lien ci-dessous (valable 1 heure, utilisable une seule fois) :</p><p><a href="${esc(link)}">Choisir un nouveau mot de passe</a></p><p style="color:#666">Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.</p>`,
+  });
+  return true;
+}

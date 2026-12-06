@@ -52,6 +52,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <Field label="Mot de passe" hint={mode === "register" ? "10 caractères minimum" : undefined}>
             <Input name="password" type="password" required minLength={mode === "register" ? 10 : 1} autoComplete={mode === "login" ? "current-password" : "new-password"} />
           </Field>
+          {mode === "login" && <p className="-mt-2 text-right text-xs"><Link href="/forgot-password" className="text-muted hover:text-accent">Mot de passe oublié ?</Link></p>}
           {mode === "register" && (
             <label className="flex items-start gap-2 text-xs text-muted">
               <input type="checkbox" name="acceptTerms" required className="mt-0.5 accent-blue-500" />

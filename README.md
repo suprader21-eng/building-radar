@@ -74,13 +74,21 @@ Navigateur ──► Next.js (App Router)  ──►  PostgreSQL + PostGIS (RLS)
 
 ## 3. Installation
 
-Prérequis : Node 22, PostgreSQL 16 avec PostGIS 3 (ou un projet Supabase).
+**Option la plus simple : Docker.** Installez Docker Desktop, puis :
+
+```bash
+cp .env.example .env              # remplacer AUTH_SECRET par une valeur aléatoire
+docker compose up --build         # base PostGIS + installation + site + worker
+```
+
+Ouvrez ensuite http://localhost:3000.
+
+**Sans Docker.** Prérequis : Node 22, PostgreSQL 16 avec PostGIS 3 (ou un projet Supabase).
 
 ```bash
 npm install
 cp .env.example .env              # renseigner DATABASE_URL et AUTH_SECRET (openssl rand -base64 48)
-npm run db:migrate                # schéma, RLS, fonctions
-npm run db:seed-ref               # catalogue des sources, métiers, 34 969 communes
+npm run setup                     # schéma, RLS, catalogue des sources, 34 969 communes
 npm run build && npm start        # application web (port 3000)
 npm run worker                    # dans un second terminal : traitements de fond
 ```
@@ -96,23 +104,20 @@ Tests :
 ```bash
 npm test                     # 19 tests unitaires (normalisation, adresses, rapprochement, mots-clés, scoring)
 npm run test:integration     # isolation RLS sur une vraie base
+npm run test:e2e             # parcours complet dans un navigateur, avec les vraies sources (≈ 30 s)
 npm run typecheck
 ```
 
 ## 4. Déploiement
 
-- **Base de données :** Supabase (Postgres + PostGIS). Exécuter `npm run db:migrate` avec l'URL de connexion en mode *session* (port 5432).
-- **Web :** Vercel, avec les variables d'environnement de `.env.example`.
-- **Worker :** il doit tourner en permanence. Vercel ne convient pas pour ce rôle : utiliser un petit conteneur (Railway, Fly.io, Render, VPS) qui exécute `npm run worker` avec les mêmes variables. pg-boss stocke la file dans Postgres, il n'y a pas de Redis à opérer.
-- **Coûts indicatifs :**
-  - Toutes les sources connectées sont gratuites.
-  - L'IA est optionnelle et facturée à l'usage : au plus 15 synthèses par synchronisation.
-  - Le SMTP passe par le fournisseur de votre choix.
+Le guide pas à pas se trouve dans **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)** : Supabase pour la base, Vercel pour le site, Render pour le worker (`render.yaml` fourni), ainsi que les vérifications et les obligations légales avant l'ouverture commerciale.
+
+L'intégration continue sur GitHub Actions vérifie à chaque push les types, les tests unitaires et d'intégration, et le build. Le parcours de bout en bout tourne chaque nuit.
 
 ## 5. État d'avancement
 
 **Fonctionne réellement (testé avec des données réelles) :**
-- Comptes : inscription et connexion.
+- Comptes : inscription, connexion, changement de mot de passe et réinitialisation par e-mail (lien à usage unique valable 1 h ; les anciennes sessions sont invalidées).
 - Secteurs : création par communes, codes postaux, département, rayon autour d'une adresse ou zone dessinée.
 - Synchronisation manuelle et automatique. Exemple réel : Montpellier Nord, 8 communes, en 105 s. Sur un rayon de 3 km autour de Jacou, 1 137 biens ont été analysés et 200 opportunités créées.
 - Collecte Sitadel, DVF, DPE et BDNB ; géocodage ; rapprochement ; scoring électricité ; alertes in-app.
@@ -122,7 +127,7 @@ npm run typecheck
 
 **Nécessite une clé ou une configuration :**
 - `ANTHROPIC_API_KEY` : synthèses IA et classification des annonces.
-- `SMTP_*` : alertes et résumés par e-mail. Sans SMTP, les notifications restent dans l'application.
+- `SMTP_*` : alertes, résumés et liens de réinitialisation du mot de passe par e-mail. Sans SMTP, les notifications restent dans l'application et la réinitialisation par e-mail est indisponible (le changement de mot de passe une fois connecté fonctionne toujours).
 - `BDNB_API_KEY` (optionnel) : quotas plus élevés.
 
 **Nécessite une autorisation ou un abonnement :** annonces de portails (contrat avec un fournisseur agréé) et Plat'AU (dépôts, refus, dossiers en instruction).
@@ -131,5 +136,4 @@ npm run typecheck
 - Connecteurs open data des collectivités, RNB et GPU.
 - Stockage des documents dans Supabase Storage (aujourd'hui en `bytea`, 10 Mo maximum).
 - Bascule optionnelle vers Supabase Auth.
-- Tests de bout en bout de l'interface (Playwright) dans la CI.
 - Activation des métiers autres que l'électricité (définitions prêtes, désactivées).

@@ -16,9 +16,17 @@ export const QUEUES = {
 
 const g = globalThis as unknown as { __brBoss?: Promise<PgBoss> };
 
-export function getBoss(): Promise<PgBoss> {
+/**
+ * `web` : envoi de jobs uniquement (aucune maintenance ni planification) — adapté aux fonctions serverless.
+ * `worker` : supervision, maintenance et tâches planifiées (un seul processus long).
+ */
+export function getBoss(role: "web" | "worker" = "web"): Promise<PgBoss> {
   g.__brBoss ??= (async () => {
-    const boss = new PgBoss({ connectionString: env().DATABASE_URL, max: 3 });
+    const boss = new PgBoss(
+      role === "worker"
+        ? { connectionString: env().DATABASE_URL, max: 3 }
+        : { connectionString: env().DATABASE_URL, max: 2, supervise: false, schedule: false },
+    );
     boss.on("error", (e) => console.error("[pg-boss]", e));
     await boss.start();
     for (const q of Object.values(QUEUES)) {

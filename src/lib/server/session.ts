@@ -15,12 +15,12 @@ export async function signSession(userId: string, email: string) {
     .sign(key());
 }
 
-export async function verifySession(token: string | undefined): Promise<{ userId: string; email: string } | null> {
+export async function verifySession(token: string | undefined): Promise<{ userId: string; email: string; issuedAt: number } | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
     if (!payload.sub) return null;
-    return { userId: payload.sub, email: String(payload.email ?? "") };
+    return { userId: payload.sub, email: String(payload.email ?? ""), issuedAt: Number(payload.iat ?? 0) };
   } catch {
     return null;
   }

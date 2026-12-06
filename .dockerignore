@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.git
+.pgdata
+tests/e2e/results
+public/maplibre
+*.tsbuildinfo

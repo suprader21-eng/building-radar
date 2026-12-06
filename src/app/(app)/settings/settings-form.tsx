@@ -15,6 +15,7 @@ export function SettingsForm({ user, settings, trades, emailEnabled, aiEnabled }
   const [busy, setBusy] = useState(false);
   const [light, setLight] = useState(false);
   const [del, setDel] = useState({ password: "", confirm: "" });
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => setLight(document.documentElement.classList.contains("light")), []);
 
   async function save(e: React.FormEvent) {
@@ -76,6 +77,25 @@ export function SettingsForm({ user, settings, trades, emailEnabled, aiEnabled }
         <Card>
           <CardHeader><div><CardTitle>Intelligence artificielle</CardTitle><CardDescription>Synthèses d&apos;opportunités et classification des annonces importées.</CardDescription></div></CardHeader>
           <CardContent className="text-sm">{aiEnabled ? <p className="text-emerald-300">Activée (clé API Anthropic configurée côté serveur).</p> : <p className="text-muted">Non configurée : l&apos;analyse reste entièrement déterministe (règles et mots-clés). Ajoutez ANTHROPIC_API_KEY pour activer les synthèses.</p>}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader><div><CardTitle>Mot de passe</CardTitle><CardDescription>Vos autres sessions ouvertes seront déconnectées.</CardDescription></div></CardHeader>
+          <CardContent>
+            <form className="space-y-2" onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const fd = new FormData(form);
+              const res = await fetch("/api/account/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: fd.get("current"), next: fd.get("next") }) });
+              const d = await res.json().catch(() => ({}));
+              setPwMsg(res.ok ? { ok: true, text: "Mot de passe modifié." } : { ok: false, text: d.error ?? "Erreur" });
+              if (res.ok) form.reset();
+            }}>
+              <Input name="current" type="password" placeholder="Mot de passe actuel" required autoComplete="current-password" />
+              <Input name="next" type="password" placeholder="Nouveau mot de passe (10 caractères minimum)" required minLength={10} autoComplete="new-password" />
+              {pwMsg && <p className={`rounded-md px-3 py-2 text-xs ${pwMsg.ok ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}`}>{pwMsg.text}</p>}
+              <Button type="submit" variant="outline">Changer le mot de passe</Button>
+            </form>
+          </CardContent>
         </Card>
         <Card>
           <CardHeader><div><CardTitle>Mes données (RGPD)</CardTitle><CardDescription>Droit d&apos;accès, de portabilité et d&apos;effacement.</CardDescription></div></CardHeader>

@@ -22,7 +22,7 @@ async function main() {
     console.log("Import du référentiel des communes…");
     console.log(`${await importCommunes()} communes importées`);
   }
-  const boss = await getBoss();
+  const boss = await getBoss("worker");
 
   await boss.work<{ runId: string; sectorId: string }>(QUEUES.sectorSync, { localConcurrency: 2 }, async (jobs) => {
     for (const job of jobs) {

@@ -1,0 +1,28 @@
+# Déploiement du worker sur Render (Blueprint) : New > Blueprint > ce dépôt.
+# Le site web est déployé sur Vercel ; le worker doit tourner en continu (synchronisations, alertes).
+services:
+  - type: worker
+    name: building-radar-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: npm run worker
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

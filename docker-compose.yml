@@ -1,0 +1,45 @@
+# Lancement local complet : `docker compose up --build`, puis http://localhost:3000
+# (base PostGIS + migrations + application web + worker de synchronisation)
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: building_radar
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d building_radar"]
+      interval: 3s
+      retries: 20
+
+  setup:
+    build: .
+    command: npm run setup
+    env_file: [.env]
+    environment: &dbenv
+      DATABASE_URL: postgres://postgres:postgres@db:5432/building_radar
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: .
+    env_file: [.env]
+    environment: *dbenv
+    ports: ["3000:3000"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: npm run worker
+    env_file: [.env]
+    environment: *dbenv
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
