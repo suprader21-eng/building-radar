@@ -16,15 +16,21 @@ services:
   setup:
     build: .
     command: npm run setup
-    env_file: [.env]
+    env_file:
+      - path: .env
+        required: false   # .env facultatif en local
     environment: &dbenv
       DATABASE_URL: postgres://postgres:postgres@db:5432/building_radar
+      # Valeur de secours pour un essai local uniquement ; définissez AUTH_SECRET dans .env
+      AUTH_SECRET: ${AUTH_SECRET:-local-only-secret-change-me-in-dotenv-0000000000}
     depends_on:
       db: { condition: service_healthy }
 
   web:
     build: .
-    env_file: [.env]
+    env_file:
+      - path: .env
+        required: false   # .env facultatif en local
     environment: *dbenv
     ports: ["3000:3000"]
     depends_on:
@@ -34,7 +40,9 @@ services:
   worker:
     build: .
     command: npm run worker
-    env_file: [.env]
+    env_file:
+      - path: .env
+        required: false   # .env facultatif en local
     environment: *dbenv
     depends_on:
       setup: { condition: service_completed_successfully }
