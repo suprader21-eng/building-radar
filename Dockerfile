@@ -19,7 +19,7 @@ RUN DATABASE_URL=postgres://build:build@build.invalid:5432/build \
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000
-RUN useradd --system --uid 1001 app
+RUN useradd --system --uid 1001 --create-home app
 COPY --from=build --chown=app /app ./
 USER app
 EXPOSE 3000
