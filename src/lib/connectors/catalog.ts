@@ -4,7 +4,7 @@
  * au démarrage du worker. Le statut réel (dernière synchro, erreurs, volumes) est
  * ensuite mis à jour par les connecteurs eux-mêmes — jamais simulé.
  */
-export type SourceCategory = "urbanisme" | "transactions" | "annonces" | "energie" | "batiment" | "geographie";
+export type SourceCategory = "urbanisme" | "transactions" | "annonces" | "energie" | "batiment" | "geographie" | "entreprises";
 export type SourceStatus =
   | "connected"
   | "degraded"
@@ -267,6 +267,41 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     defaultStatus: "not_connected",
     syncFrequency: null,
     implemented: false,
+  },
+  {
+    id: "bodacc",
+    name: "BODACC — Bulletin officiel des annonces civiles et commerciales (DILA)",
+    category: "entreprises",
+    url: "https://bodacc-datadila.opendatasoft.com/explore/dataset/annonces-commerciales/",
+    accessType: "API Opendatasoft publique (sans clé), filtrage serveur par code postal, famille d'annonce et date",
+    dataAvailable:
+      "Annonces légales des entreprises inscrites au RCS : créations, immatriculations (dont transferts de siège), ventes et cessions de fonds de commerce, modifications (dénomination, enseigne, activité, siège). Pour chaque annonce : SIREN, dénomination ou nom commercial, forme juridique, capital, activité déclarée, adresse, dates.",
+    coverage: "France entière, entreprises immatriculées au RCS (les micro-entrepreneurs non inscrits au RCS n'y figurent pas)",
+    updateFrequency: "Quotidienne (jours ouvrés)",
+    limitations:
+      "Aucune coordonnée de contact (ni téléphone, ni e-mail, ni site web). Les annonces sont publiées quelques jours après l'immatriculation. Les noms des dirigeants et des anciens propriétaires ne sont pas conservés par l'application.",
+    terms: "Données publiques de la DILA, réutilisation libre avec mention de la source. Les données personnelles doivent être traitées conformément au RGPD (droit d'opposition des entrepreneurs individuels).",
+    license: "Licence Ouverte / Open Licence 2.0",
+    defaultStatus: "connected",
+    syncFrequency: "0 6 * * *",
+    implemented: true,
+  },
+  {
+    id: "sirene",
+    name: "SIRENE — API Recherche d'entreprises (INSEE / DINUM)",
+    category: "entreprises",
+    url: "https://recherche-entreprises.api.gouv.fr",
+    accessType: "API REST publique (sans clé), 7 requêtes par seconde",
+    dataAvailable: "Code d'activité (NAF), nature juridique, tranche d'effectif, catégorie d'entreprise, état administratif, coordonnées du siège, statut de diffusion.",
+    coverage: "France entière, toutes les entreprises et tous les établissements",
+    updateFrequency: "Quotidienne",
+    limitations:
+      "Les entreprises créées dans les derniers jours peuvent ne pas encore y figurer. Les entrepreneurs individuels qui se sont opposés à la diffusion de leurs données (statut de diffusion partielle) sont exclus par l'application.",
+    terms: "Données publiques SIRENE, réutilisation libre. Respect obligatoire du statut de diffusion des personnes physiques.",
+    license: "Licence Ouverte / Open Licence 2.0",
+    defaultStatus: "connected",
+    syncFrequency: "0 6 * * *",
+    implemented: true,
   },
 ];
 

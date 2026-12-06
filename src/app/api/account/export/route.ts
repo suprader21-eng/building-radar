@@ -18,6 +18,7 @@ export const GET = route(async ({ userId }) => {
       documents: await tx`select id, opportunity_id, file_name, mime_type, size_bytes, created_at from crm_documents`,
       notifications: await q("notifications"),
       listing_imports: await tx`select id, file_name, provider, rights_attestation, status, stats, created_at from listing_imports`,
+      business_leads: await tx`select siren, status, note, quote_eur, updated_at from business_leads`,
       audit_logs: await tx`select action, entity_type, entity_id, details, created_at from audit_logs order by created_at`,
     };
     await audit(tx, userId, "account.export");

@@ -18,6 +18,7 @@ export const sectorFiltersSchema = z.object({
   permitsLookbackMonths: z.number().int().min(6).max(60).optional(),
   transactionsLookbackMonths: z.number().int().min(6).max(60).optional(),
   dpeLookbackMonths: z.number().int().min(3).max(36).optional(),
+  businessesLookbackMonths: z.number().int().min(1).max(24).optional(),
 });
 
 const point = z.object({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90), label: z.string().max(300).optional() });

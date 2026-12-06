@@ -102,7 +102,7 @@ npm run sync:sector -- --demo demo@building-radar.local    # mot de passe : demo
 Tests :
 
 ```bash
-npm test                     # 19 tests unitaires (normalisation, adresses, rapprochement, mots-clés, scoring)
+npm test                     # 30 tests unitaires (normalisation, adresses, rapprochement, mots-clés, scoring)
 npm run test:integration     # isolation RLS sur une vraie base
 npm run test:e2e             # parcours complet dans un navigateur, avec les vraies sources (≈ 30 s)
 npm run typecheck
@@ -124,6 +124,13 @@ L'intégration continue sur GitHub Actions vérifie à chaque push les types, le
 - Tableau de bord, carte (clusters, code couleur, rayon, zone dessinée, cadastre, contour de parcelle), liste filtrable, export CSV, fiche détaillée avec sources et chronologie.
 - CRM : statuts, Kanban, notes, tâches et rappels, contacts, documents, historique.
 - Notifications, paramètres, éditeur de pondérations, historique des synchronisations, export et suppression RGPD, import CSV d'annonces.
+
+**Métier « Création de site web » (entreprises) :**
+- Sources : annonces légales **BODACC** (créations, immatriculations, rachats de fonds, changements de nom, d'activité ou d'adresse) et **SIRENE** (activité NAF, effectif, état, statut de diffusion). Sans clé.
+- Page *Sites web : entreprises* : entreprises des secteurs classées par score de besoin d'un site (0–100, expliqué point par point), fourchette de prix conseillée (création + mensuel), prompt prêt à coller dans Claude Code, suivi commercial et export CSV.
+- Exclusions automatiques : holdings et sociétés civiles, entreprises fermées, entrepreneurs opposés à la diffusion de leurs données (SIRENE).
+- Limites : les sources officielles ne disent pas si l'entreprise a déjà un site, et ne donnent ni téléphone ni e-mail. Le prompt ne contient que des faits vérifiés ; le reste est marqué « À COMPLÉTER ».
+- Exemple réel (Montpellier Nord, 12 mois) : 1 466 entreprises repérées, 494 retenues après exclusions, en 28 s.
 
 **Nécessite une clé ou une configuration :**
 - `ANTHROPIC_API_KEY` : synthèses IA et classification des annonces.

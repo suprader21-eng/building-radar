@@ -14,6 +14,7 @@ import { enrichWithBdnb } from "@/lib/connectors/bdnb";
 import { linkCommune } from "@/lib/engine/matching";
 import { scoreSector, type SectorRow } from "@/lib/engine/opportunities";
 import { summarizeTopOpportunities } from "@/lib/engine/ai";
+import { syncBusinesses } from "@/lib/connectors/businesses";
 import { deliverPendingEmails } from "@/lib/notifications/email";
 import type { CommuneRef, LogLevel, SyncContext } from "@/lib/connectors/types";
 
@@ -100,6 +101,12 @@ export async function runSectorSync(runId: string): Promise<void> {
     const opp = await scoreSector(sector);
     stats.opportunities = { ...opp, newOpportunityIds: undefined };
     log("info", `Opportunités : ${opp.analyzed} biens analysés, ${opp.created} créées, ${opp.updated} mises à jour, ${opp.notifications} alertes`);
+
+    // 8 bis. Métier « Création de site web » : entreprises du secteur (BODACC + SIRENE)
+    log("info", "Entreprises : annonces légales BODACC et vérification SIRENE…");
+    const biz = await syncBusinesses(communes, ctx, sector.filters.businessesLookbackMonths ?? 12);
+    stats.businesses = biz;
+    if (biz.errors.length) hadErrors = true;
 
     // 9. Synthèse IA (si clé configurée)
     stats.ai = await summarizeTopOpportunities(sector.user_id, 15, log);

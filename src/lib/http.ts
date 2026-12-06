@@ -17,6 +17,8 @@ const HOST_LIMITS: Record<string, number> = {
   "data.statistiques.developpement-durable.gouv.fr": 4,
   "files.data.gouv.fr": 8,
   "geo.api.gouv.fr": 10,
+  "recherche-entreprises.api.gouv.fr": 5, // quota publié : 7 req/s
+  "bodacc-datadila.opendatasoft.com": 4,
 };
 const nextSlot = new Map<string, number>();
 

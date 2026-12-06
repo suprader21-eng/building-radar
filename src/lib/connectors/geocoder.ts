@@ -127,6 +127,30 @@ export async function geocodeUrbanPlanning(communeCodes: string[], ctx: Pick<Syn
   return { geocoded, viaParcel, failed };
 }
 
+/**
+ * Géocodage en lot d'adresses complètes (CSV Géoplateforme). Ne retient que les résultats
+ * au numéro ou à la voie, de score suffisant et dans le code postal attendu.
+ */
+export async function geocodeBatch(items: { id: string; address: string; postcode: string | null }[]): Promise<Map<string, { citycode: string; lon: number; lat: number }>> {
+  const out = new Map<string, { citycode: string; lon: number; lat: number }>();
+  if (!items.length) return out;
+  const csv = Papa.unparse(items.map((i) => ({ rid: i.id, adresse: i.address, postcode: i.postcode ?? "" })));
+  const form = new FormData();
+  form.append("data", new Blob([csv], { type: "text/csv" }), "batch.csv");
+  form.append("columns", "adresse");
+  form.append("postcode", "postcode");
+  const res = await fetchWithRetry(`${GEOCODER}/search/csv`, { method: "POST", body: form, timeoutMs: 180_000 });
+  const parsed = Papa.parse<CsvGeocodeResult & { result_citycode: string }>(await res.text(), { header: true, skipEmptyLines: true });
+  for (const r of parsed.data) {
+    const score = Number(r.result_score);
+    if (r.longitude && r.result_citycode && score >= 0.5 && (r.result_type === "housenumber" || r.result_type === "street" || r.result_type === "locality")) {
+      out.set(r.rid, { citycode: r.result_citycode, lon: Number(r.longitude), lat: Number(r.latitude) });
+    }
+  }
+  await markSourceSync("geoplateforme_geocodage", { ok: true });
+  return out;
+}
+
 /** Découpe un identifiant de parcelle 14 caractères pour API Carto. */
 export function splitParcelId(id: string) {
   return { code_insee: id.slice(0, 5), com_abs: id.slice(5, 8), section: id.slice(8, 10), numero: id.slice(10, 14) };

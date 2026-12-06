@@ -16,7 +16,7 @@ export interface SectorRow {
   commune_codes: string[];
   has_geometry: boolean;
   trade_codes: string[];
-  filters: { permitsLookbackMonths?: number; transactionsLookbackMonths?: number; dpeLookbackMonths?: number; minScore?: number };
+  filters: { permitsLookbackMonths?: number; transactionsLookbackMonths?: number; dpeLookbackMonths?: number; businessesLookbackMonths?: number; minScore?: number };
   alert_config: { enabled?: boolean; minScore?: number; events?: string[] };
   last_sync_at: Date | null;
 }

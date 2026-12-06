@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  Bell, Database, History, KanbanSquare, LayoutDashboard, ListFilter, LogOut, Map, Menu, Radar, Settings, Wrench, X, Crosshair,
+  Bell, Database, Globe, History, KanbanSquare, LayoutDashboard, ListFilter, LogOut, Map, Menu, Radar, Settings, Wrench, X, Crosshair,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/map", label: "Carte", icon: Map },
   { href: "/opportunities", label: "Opportunités", icon: ListFilter },
+  { href: "/businesses", label: "Sites web : entreprises", icon: Globe },
   { href: "/crm", label: "CRM", icon: KanbanSquare },
   { href: "/sectors", label: "Mes secteurs", icon: Crosshair },
   { section: "Données" },

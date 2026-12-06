@@ -82,3 +82,16 @@ export const PROPERTY_TYPE: Record<string, string> = {
 };
 
 export const CONFIDENCE: Record<string, string> = { high: "Élevée", medium: "Moyenne", low: "Faible" };
+
+/** Statuts du suivi commercial des entreprises (métier « Création de site web »). */
+export const LEAD_STATUS: { key: string; label: string }[] = [
+  { key: "new", label: "Nouveau" },
+  { key: "to_contact", label: "À contacter" },
+  { key: "contacted", label: "Contacté" },
+  { key: "quote_sent", label: "Devis envoyé" },
+  { key: "won", label: "Gagné" },
+  { key: "lost", label: "Perdu" },
+  { key: "ignored", label: "Ignoré" },
+];
+export const leadLabel = (k: string | null) => LEAD_STATUS.find((s) => s.key === (k ?? "new"))?.label ?? k ?? "Nouveau";
+

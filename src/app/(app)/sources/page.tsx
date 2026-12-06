@@ -12,7 +12,7 @@ import { ListingImport } from "./listing-import";
 
 export const metadata = { title: "Sources de données — Building Radar" };
 
-const CATEGORIES: Record<string, string> = { urbanisme: "Urbanisme", transactions: "Transactions", energie: "Énergie", batiment: "Bâtiment", annonces: "Annonces immobilières", geographie: "Géographie et adresses" };
+const CATEGORIES: Record<string, string> = { urbanisme: "Urbanisme", transactions: "Transactions", energie: "Énergie", batiment: "Bâtiment", annonces: "Annonces immobilières", geographie: "Géographie et adresses", entreprises: "Entreprises" };
 
 interface SourceRow {
   id: string; name: string; category: string; url: string; access_type: string; data_available: string; coverage: string; update_frequency: string;
