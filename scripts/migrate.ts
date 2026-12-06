@@ -8,6 +8,17 @@ async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL manquant");
   const sql = postgres(url, { max: 1, onnotice: () => {} });
+  // La base peut encore redémarrer (premier lancement Docker) : on réessaie pendant ~60 s.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await sql`select 1`;
+      break;
+    } catch (e) {
+      if (attempt >= 30) throw e;
+      console.log(`Base pas encore prête (${(e as Error).message}), nouvel essai…`);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
   await sql`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
   const dir = path.join(process.cwd(), "supabase/migrations");
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();

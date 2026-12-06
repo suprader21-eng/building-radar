@@ -9,7 +9,8 @@ services:
       POSTGRES_DB: building_radar
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d building_radar"]
+      # -h 127.0.0.1 : pendant l'initialisation, le serveur temporaire n'écoute que sur le socket local
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d building_radar"]
       interval: 3s
       retries: 20
 
