@@ -9,7 +9,12 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# Valeurs factices, limitées à cette commande : `next build` charge les modules serveur,
+# qui valident la configuration. Les vraies valeurs (.env) ne sont fournies qu'à l'exécution
+# et ces valeurs ne sont pas conservées dans l'image finale.
+RUN DATABASE_URL=postgres://build:build@build.invalid:5432/build \
+    AUTH_SECRET=build-time-placeholder-not-used-at-runtime-000000 \
+    npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
